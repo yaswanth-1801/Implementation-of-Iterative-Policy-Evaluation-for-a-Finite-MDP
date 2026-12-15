@@ -101,58 +101,33 @@ Where:
 import gymnasium as gym
 import numpy as np
 
+env = gym.make("FrozenLake-v1", is_slippery=True).unwrapped
 
-# Create FrozenLake environment
-env = gym.make("FrozenLake-v1", map_name="4x4", is_slippery=True)
-
-
-# Access the unwrapped environment to use the transition model
-env = env.unwrapped
-
-
-# Number of states and actions
-n_states = env.observation_space.n
-n_actions = env.action_space.n
-
-
-# Parameters
+V = np.zeros(16)
 gamma = 0.99
 theta = 1e-8
+iterations = 0
 
+while True:
+    old_V = V.copy()
 
-# Random policy: each action has equal probability
-policy = np.ones((n_states, n_actions)) / n_actions
-V = np.zeros(n_states)
+    for s in range(16):
+        V[s] = 0
+        for a in range(4):
+            for p, ns, r, done in env.P[s][a]:
+                V[s] += 0.25 * p * (r + gamma * old_V[ns] * (not done))
 
-
-def policy_evaluation(env, policy, gamma=0.99, theta=1e-8):
-  prev_V = np.zeros(len(policy))
-  iterations = 0
-  while True:
-    V = np.zeros(len(policy))
-    for s in range(len(policy)):
-      for action, action_prob in enumerate(policy[s]):
-        for prob, next_state, reward, done in env.P[s][action]:
-          V[s] += action_prob * prob * (reward + gamma * prev_V[next_state])
     iterations += 1
-    if np.max(np.abs(V - prev_V)) < theta:
-      break
-    prev_V = V.copy()
-  return V, iterations
 
+    if np.max(abs(V - old_V)) < theta:
+        break
 
-V, iterations = policy_evaluation(env, policy, gamma, theta)
-
-print("Name: Yaswanth R       ")
-print("Register Number:212225040499    ")
-print("Number of iterations:", iterations)
-print("\nState-Value Function:")
-print(V)
-
-print("Name: Yaswanth R             ")
-print("Register Number: 212225040499   ")
-print("\nState-Value Function as 4x4 Grid:")
+print("Name: Yaswanth R")
+print("Register Number: 212225040499")
+print("Iterations:", iterations)
+print("State Value Function:")
 print(np.round(V.reshape(4, 4), 4))
+
 env.close()
 
 ```
